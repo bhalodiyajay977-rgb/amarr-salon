@@ -200,6 +200,16 @@ p{margin:0}
 /* staff editing */
 .edit-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:40;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
 @media (max-width:720px){.edit-fab{bottom:calc(92px + env(safe-area-inset-bottom, 0px))}}
+.login{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:color-mix(in srgb, var(--bg) 82%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.login-card{width:min(380px, 100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.login-card img{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;box-shadow:0 0 0 2px var(--accent)}
+.login-card h2{font-family:Figtree,system-ui,sans-serif;font-weight:700;font-size:1.3rem;margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.login-card input[type=password]{width:100%;padding:.8rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;margin-bottom:12px}
+.login-card .acheck{justify-content:center;font-weight:500;margin-bottom:16px}
+.login-card .btn{width:100%}
+.login-err{color:#ff9a8a;font-size:.92rem;font-weight:500;margin:12px 0 0;min-height:1.2em}
+.linkbtn{font:inherit;font-weight:600;background:none;border:0;padding:0;color:var(--accent-ink);cursor:pointer;text-decoration:underline}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom, 0px));z-index:60;background:var(--heading);color:var(--bg);padding:.8rem 1.2rem;border-radius:12px;font-weight:500;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .admin{position:fixed;top:0;right:0;bottom:0;width:min(580px, 100%);z-index:50;background:var(--surface);color:var(--text);display:flex;flex-direction:column;border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.28);padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px);font-size:1rem}
 .admin-head{padding:16px 18px 0;border-bottom:1px solid var(--line)}
@@ -473,6 +483,9 @@ var firstRender=true;
 
 /* editing state */
 var ART=null, panel=null, draft=null, dirty=false, atab='offers', agender='women', fab=null, saving=false;
+var MODE='artifact', API='/api/content', PW_KEY='amarr-admin-pw', adminPw='';
+function maxBytes(){return MODE==='api'?4000000:MAX_BYTES;}
+function isAdminPath(){return location.pathname.replace(/\/+$/,'')==='/admin'||location.hash==='#admin';}
 
 function normalize(d){
   d.name=d.name||'Amarr Salon'; d.area=d.area||'';
@@ -846,7 +859,9 @@ function renderAdmin(keepMsg){
     +'<div class="admin-top"><h2>Edit website</h2>'
       +'<button type="button" class="btn btn-sm btn-line" data-a="close">Close</button>'
       +'<button type="button" class="btn btn-sm" data-a="save"'+(saving?' disabled':'')+'>'+(saving?'Saving…':'Save and update website')+'</button></div>'
-    +'<p class="admin-sub">Your changes show on the page behind this panel as you type. Customers see them after you press Save.</p>'
+    +(MODE==='api'
+      ?'<p class="admin-sub">Changes show behind this panel as you type. Customers see them within a minute of pressing Save. <button type="button" class="linkbtn" data-a="logout">Log out</button></p>'
+      :'<p class="admin-sub">Your changes show on the page behind this panel as you type. Customers see them after you press Save.</p>')
     +'<p class="admin-msg" role="status"></p>'
     +'<div class="atabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(atab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>'
     +'</div><div class="admin-body">'+body+'</div>';
@@ -923,7 +938,7 @@ function aPhotos(){
         +'<div class="arow-end"><button type="button" class="abtn-txt" data-a="up" data-p="gallery" data-i="'+i+'"'+(i===0?' disabled':'')+'>Move up</button><button type="button" class="abtn-txt danger" data-a="del" data-p="gallery" data-i="'+i+'">Remove</button></div></div>';
     }).join('')+'</div>':'')
     +(draft.gallery.length<15?'<label class="abtn">Add photos<input class="vh" type="file" accept="image/*" multiple data-file="gallery"></label>':'')
-    +'<p class="ahint">Photos are resized automatically. Website size: '+mb(size)+' MB of '+mb(MAX_BYTES)+' MB.</p>';
+    +'<p class="ahint">Photos are resized automatically. Website size: '+mb(size)+' MB of '+mb(maxBytes())+' MB.</p>';
 }
 function aDetails(){
   function f(label,key,ph,area){
@@ -979,8 +994,8 @@ function onPanelChange(e){
   var files=Array.prototype.slice.call(el.files);
   if(kind==='gallery')files=files.slice(0,Math.max(0,15-draft.gallery.length));
   setMsg('Preparing '+(files.length>1?files.length+' photos':'photo')+'…');
-  var maxSide=kind==='hero'?1400:1200;
-  Promise.all(files.map(function(f){return compress(f,maxSide,.78).catch(function(){return null;});})).then(function(srcs){
+  var maxSide=MODE==='api'?(kind==='hero'?1100:1000):(kind==='hero'?1400:1200);
+  Promise.all(files.map(function(f){return compress(f,maxSide,MODE==='api'?.72:.78).catch(function(){return null;});})).then(function(srcs){
     if(!draft)return;
     var ok=srcs.filter(Boolean),failed=srcs.length-ok.length;
     if(kind==='hero'){if(ok[0])draft.heroPhoto=ok[0];}
@@ -1021,6 +1036,7 @@ function onPanelClick(e){
       if(dirty&&!b.getAttribute('data-armed')){armButton(b,'Discard changes?');return;}
       closeAdmin();return;
     case 'save':publishDraft();return;
+    case 'logout':try{localStorage.removeItem(PW_KEY);}catch(err){}location.href='/';return;
     case 'add':{
       var arr=getPath(draft,p);arr.push(TEMPLATES[b.getAttribute('data-t')]());dirty=true;renderAdmin(true);render();
       var first=panel.querySelector('[data-b^="'+p+'.'+(arr.length-1)+'."]');
@@ -1044,7 +1060,8 @@ function publishDraft(){
   if(saving||!draft)return;
   if(!dirty){setMsg('There are no changes to save.');return;}
   var size=byteSize(draft);
-  if(size>MAX_BYTES){setMsg('The website is too big to save ('+mb(size)+' MB). Remove a few photos on the Photos tab and try again.',true);return;}
+  if(size>maxBytes()){setMsg('The website is too big to save ('+mb(size)+' MB). Remove a few photos on the Photos tab and try again.',true);return;}
+  if(MODE==='api'){saveToApi();return;}
   if(!ART){setMsg('Saving isn’t available in this view. Open the website from your Claude artifacts to edit it.',true);return;}
   saving=true;renderAdmin(true);setMsg('Updating the website…');
   try{sessionStorage.setItem('amarr-flash','1');}catch(e){}
@@ -1063,6 +1080,83 @@ function publishDraft(){
   });
 }
 
+/* ---------- own-hosting mode (Vercel): admin page + API ---------- */
+function apiPost(body){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,body:j};});});
+}
+function apiError(res){
+  var e=res&&res.body&&res.body.error,st=res&&res.status;
+  if(st===401||e==='wrong_password')return 'That password isn’t right. Check it and try again.';
+  if(st===429||e==='too_many_attempts')return 'Too many wrong passwords. Wait 15 minutes, then try again.';
+  if(st===413||e==='too_large')return 'The website is too big to save. Remove a few photos on the Photos tab and try again.';
+  if(e==='password_not_set')return 'No admin password is set up yet. Add ADMIN_PASSWORD in the Vercel project settings, then redeploy.';
+  if(e==='storage_not_connected')return 'Storage isn’t connected yet. Connect Upstash Redis to this project in Vercel, then redeploy.';
+  if(e==='invalid_content')return 'Some of the content couldn’t be saved. Reload the page and try again.';
+  return 'The website couldn’t be updated. Check the internet connection and press Save again.';
+}
+function saveToApi(){
+  saving=true;renderAdmin(true);setMsg('Saving…');
+  var snapshot=JSON.parse(JSON.stringify(draft));
+  apiPost({password:adminPw,data:snapshot}).then(function(res){
+    saving=false;
+    if(res.ok){
+      DATA=snapshot;dirty=false;
+      if(panel){renderAdmin();setMsg('Saved. Customers will see the changes within a minute.');}
+      toast('Website updated.');
+      return;
+    }
+    if(res.status===401){try{localStorage.removeItem(PW_KEY);}catch(e){}}
+    if(panel){renderAdmin();setMsg(apiError(res),true);}
+  },function(){
+    saving=false;
+    if(panel){renderAdmin();setMsg('The website couldn’t be updated. Check the internet connection and press Save again.',true);}
+  });
+}
+function showLogin(msg){
+  var old=document.querySelector('.login');if(old)old.remove();
+  var logo=safeSrc(DATA.logo);
+  var box=document.createElement('div');box.className='login';box.setAttribute('role','dialog');box.setAttribute('aria-label','Staff login');
+  box.innerHTML='<form class="login-card">'
+    +(logo?'<img src="'+esc(logo)+'" alt="">':'')
+    +'<h2>Staff login</h2><p>Enter the admin password to edit offers, prices and photos.</p>'
+    +'<input type="password" name="pw" autocomplete="current-password" placeholder="Password" aria-label="Password" required>'
+    +'<label class="acheck"><input type="checkbox" name="remember" checked> Keep me logged in on this device</label>'
+    +'<button type="submit" class="btn">Log in</button>'
+    +'<p class="login-err" role="alert"></p>'
+    +'<p style="margin:14px 0 0"><a class="linkbtn" href="/">Back to website</a></p>'
+    +'</form>';
+  document.body.appendChild(box);
+  var form=box.querySelector('form'),err=box.querySelector('.login-err'),btn=box.querySelector('button[type=submit]');
+  if(msg)err.textContent=msg;
+  form.pw.focus();
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var pw=form.pw.value;if(!pw)return;
+    btn.disabled=true;btn.textContent='Checking…';err.textContent='';
+    apiPost({password:pw,verify:true}).then(function(res){
+      if(res.ok){
+        adminPw=pw;
+        if(form.remember.checked){try{localStorage.setItem(PW_KEY,pw);}catch(e2){}}
+        box.remove();showFab();openAdmin();
+      }else{
+        btn.disabled=false;btn.textContent='Log in';err.textContent=apiError(res);form.pw.select();
+      }
+    },function(){
+      btn.disabled=false;btn.textContent='Log in';err.textContent='Couldn’t reach the website. Check the internet connection.';
+    });
+  });
+}
+function startApiAdmin(){
+  MODE='api';
+  var saved='';try{saved=localStorage.getItem(PW_KEY)||'';}catch(e){}
+  if(!saved){showLogin();return;}
+  apiPost({password:saved,verify:true}).then(function(res){
+    if(res.ok){adminPw=saved;showFab();openAdmin();}
+    else{if(res.status===401){try{localStorage.removeItem(PW_KEY);}catch(e){}}showLogin(res.status===401?'':apiError(res));}
+  },function(){showLogin('Couldn’t reach the website. Check the internet connection.');});
+}
+
 function waitForClaude(){
   return new Promise(function(res){
     var n=0;(function tick(){
@@ -1073,6 +1167,7 @@ function waitForClaude(){
   });
 }
 function initEditing(){
+  if(isAdminPath()&&/^https?:$/.test(location.protocol)){startApiAdmin();return;}
   waitForClaude().then(function(c){
     if(!c)return null;
     return Promise.all([c.use('artifact'),c.use('user')]);
@@ -1086,9 +1181,24 @@ function initEditing(){
   }).catch(function(){});
 }
 
-render();
-try{if(sessionStorage.getItem('amarr-flash')){sessionStorage.removeItem('amarr-flash');toast('Website updated. Customers now see the new version.');}}catch(e){}
-initEditing();
+var booted=false;
+function boot(){
+  if(booted)return;booted=true;
+  render();
+  try{if(sessionStorage.getItem('amarr-flash')){sessionStorage.removeItem('amarr-flash');toast('Website updated. Customers now see the new version.');}}catch(e){}
+  initEditing();
+}
+function useLive(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))return;
+  DATA=d;normalize(DATA);
+  if(!panel){view=DATA;if(booted)render();}
+}
+if(/^https?:$/.test(location.protocol)&&window.fetch){
+  var bootTimer=setTimeout(boot,1500);
+  fetch(API+(isAdminPath()?'?fresh=1':''),{cache:isAdminPath()?'no-store':'no-cache'})
+    .then(function(r){return r.ok&&/json/.test(r.headers.get('content-type')||'')?r.json():null;})
+    .then(function(j){useLive(j&&j.data);clearTimeout(bootTimer);boot();},function(){clearTimeout(bootTimer);boot();});
+}else boot();
 })();
 </script>
 </body>
