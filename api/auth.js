@@ -31,7 +31,7 @@ async function requireOwner(req) {
 
 async function me(req, res) {
   const user = await lib.currentUser(req);
-  const body = { user: lib.publicUser(user) };
+  const body = { user: lib.publicUser(user), setup: lib.setupStatus() };
   if (user && user.role === 'owner') body.pendingCount = Number(await lib.redis(['SCARD', 'admin:requests'])) || 0;
   return lib.send(res, 200, body);
 }
@@ -72,7 +72,7 @@ async function login(req, res, body) {
   if (await lib.overLimit('limit:login:' + email, 10, 15 * 60)) throw new lib.ApiError(429, 'too_many_attempts');
 
   if (email && email === lib.ownerEmail()) {
-    const ownerPassword = process.env.OWNER_PASSWORD;
+    const ownerPassword = lib.ownerPassword();
     if (!ownerPassword) throw new lib.ApiError(503, 'owner_not_set');
     if (!lib.sameText(password, ownerPassword)) throw new lib.ApiError(401, 'wrong_login');
     await lib.redis(['DEL', 'limit:login:' + email]);

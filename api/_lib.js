@@ -102,9 +102,12 @@ function sameText(a, b) {
 }
 
 // ---------- owner ----------
-function ownerEmail() { return String(process.env.OWNER_EMAIL || '').trim().toLowerCase(); }
+// Ignores spaces or quotes accidentally pasted around the values in Vercel.
+function envValue(name) { return String(process.env[name] || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim(); }
+function ownerEmail() { return envValue('OWNER_EMAIL').toLowerCase(); }
+function ownerPassword() { return envValue('OWNER_PASSWORD'); }
 function ownerUser() {
-  return { name: process.env.OWNER_NAME || 'Owner', email: ownerEmail(), role: 'owner' };
+  return { name: envValue('OWNER_NAME') || 'Owner', email: ownerEmail(), role: 'owner' };
 }
 
 // ---------- users ----------
@@ -164,7 +167,7 @@ async function currentUser(req) {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   const who = await redis(['GET', 'session:' + token]);
   if (!who) return null;
-  if (who === 'owner') return ownerEmail() && process.env.OWNER_PASSWORD ? ownerUser() : null;
+  if (who === 'owner') return ownerEmail() && ownerPassword() ? ownerUser() : null;
   return getUser(who);
 }
 
@@ -182,9 +185,18 @@ function handle(fn) {
   };
 }
 
+// Setup status without revealing any values: shows whether each required setting is present.
+function setupStatus() {
+  return {
+    ownerEmail: !!ownerEmail(),
+    ownerPassword: !!ownerPassword(),
+    storage: !!redisCredentials(),
+  };
+}
+
 module.exports = {
-  ApiError, redis, send, readBody, clientIp, checkOrigin, overLimit,
+  setupStatus, ApiError, redis, send, readBody, clientIp, checkOrigin, overLimit,
   makePasswordRecord, passwordMatches, sameText,
-  ownerEmail, ownerUser, getUser, saveUser, publicUser, userKey,
+  envValue, ownerEmail, ownerPassword, ownerUser, getUser, saveUser, publicUser, userKey,
   startSession, endSession, currentUser, canEdit, handle,
 };
