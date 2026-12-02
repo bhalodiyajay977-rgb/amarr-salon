@@ -200,6 +200,37 @@ p{margin:0}
 /* staff editing */
 .edit-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:40;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
 @media (max-width:720px){.edit-fab{bottom:calc(92px + env(safe-area-inset-bottom, 0px))}}
+.login{position:fixed;inset:0;z-index:70;display:flex;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px calc(20px + env(safe-area-inset-bottom, 0px));background:color-mix(in srgb, var(--bg) 82%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.login-card{margin:auto;width:min(380px, 100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.login-card img{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;box-shadow:0 0 0 2px var(--accent)}
+.login-card h2{font-family:Figtree,system-ui,sans-serif;font-weight:700;font-size:1.3rem;margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.login-card input[type=password]{width:100%;padding:.8rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;margin-bottom:12px}
+.login-card .acheck{justify-content:center;font-weight:500;margin-bottom:16px}
+.login-card .btn{width:100%}
+.login-err{color:#ff9a8a;font-size:.92rem;font-weight:500;margin:12px 0 0;min-height:1.2em}
+.login-card input:not([type=checkbox]):not([type=radio]){width:100%;padding:.8rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;margin-bottom:10px}
+.login-card label.fl{display:block;text-align:left;font-size:.85rem;font-weight:600;color:var(--muted);margin:2px 0 4px}
+.login-card .seg{display:flex;width:100%;margin:0 0 18px}
+.login-card .seg button{flex:1}
+.pick{display:grid;gap:8px;margin:6px 0 16px;text-align:left}
+.pick label{display:flex;gap:10px;align-items:flex-start;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.95rem}
+.pick label:has(input:checked){border-color:var(--accent)}
+.pick input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.pick small{display:block;color:var(--muted);font-size:.84rem;margin-top:2px}
+.login-ok{color:#8fd19e;font-size:.92rem;font-weight:500;margin:12px 0 0}
+.acct-av{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--accent);color:#17140f;font-family:Comfortaa,"Varela Round",sans-serif;font-weight:700;font-size:1.7rem}
+.acct-role{display:inline-block;margin:4px 0 16px;padding:.25rem .75rem;border-radius:999px;background:var(--soft);color:var(--accent-ink);font-size:.85rem;font-weight:600}
+.login-card .stack{display:grid;gap:10px}
+.acct{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;height:40px;min-width:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--heading);font:inherit;font-weight:600;font-size:.94rem;cursor:pointer;transition:transform .15s}
+.acct:active{transform:scale(.95)}
+.acct.me{width:40px;padding:0;background:var(--accent);color:#17140f;border-color:transparent;font-family:Comfortaa,"Varela Round",sans-serif;font-weight:700;font-size:1.05rem}
+.acct .badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e5484d;color:#fff;font-family:Figtree,system-ui,sans-serif;font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.srow strong{display:block;color:var(--heading)}
+.srow span{display:block;font-size:.88rem;color:var(--muted);word-break:break-all}
+.sbtns{display:flex;gap:14px;align-items:center}
+.linkbtn{font:inherit;font-weight:600;background:none;border:0;padding:0;color:var(--accent-ink);cursor:pointer;text-decoration:underline}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom, 0px));z-index:60;background:var(--heading);color:var(--bg);padding:.8rem 1.2rem;border-radius:12px;font-weight:500;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .admin{position:fixed;top:0;right:0;bottom:0;width:min(580px, 100%);z-index:50;background:var(--surface);color:var(--text);display:flex;flex-direction:column;border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.28);padding-top:env(safe-area-inset-top, 0px);padding-bottom:env(safe-area-inset-bottom, 0px);font-size:1rem}
 .admin-head{padding:16px 18px 0;border-bottom:1px solid var(--line)}
@@ -473,6 +504,12 @@ var firstRender=true;
 
 /* editing state */
 var ART=null, panel=null, draft=null, dirty=false, atab='offers', agender='women', fab=null, saving=false;
+var MODE='artifact', API='/api/content', AUTH='/api/auth';
+var auth={api:false,user:null,pending:0};
+var staff={loaded:false,loading:false,requests:[],admins:[],error:''};
+function isEditor(){return !!auth.user&&(auth.user.role==='admin'||auth.user.role==='owner');}
+function maxBytes(){return MODE==='api'?4000000:MAX_BYTES;}
+function isAdminPath(){return location.pathname.replace(/\/+$/,'')==='/admin'||location.hash==='#admin';}
 
 function normalize(d){
   d.name=d.name||'Amarr Salon'; d.area=d.area||'';
@@ -640,6 +677,7 @@ function render(){
       +(gallery.length?'<a href="#gallery">Gallery</a>':'')
       +'<a href="#visit">Visit</a>'
     +'</nav>'
+    +acctButton()
     +'<a class="btn btn-sm" href="'+esc(tel)+'">'+ICON_PHONE+'Call to book</a>'
     +'</div><nav class="mnav" aria-label="Jump to">'
       +[['home','Home'],offers.length?['offers','Offers']:null,['services','Prices'],products.length?['products','Products']:null,gallery.length?['gallery','Photos']:null,['book','Book'],['visit','Visit']]
@@ -766,6 +804,7 @@ function render(){
 }
 
 root.addEventListener('click',function(e){
+  if(e.target.closest('[data-acct]')){if(auth.user)openAccount();else openAuth('login');return;}
   var cb=e.target.closest('[data-cat]');
   if(cb){
     catSel[gender]=Number(cb.getAttribute('data-cat'))||0;render();
@@ -820,6 +859,7 @@ function showFab(){
   fab.addEventListener('click',openAdmin);document.body.appendChild(fab);
 }
 function openAdmin(){
+  if(panel)return;
   draft=JSON.parse(JSON.stringify(DATA));normalize(draft);view=draft;dirty=false;
   panel=document.createElement('aside');panel.className='admin';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Edit website');
   document.body.appendChild(panel);
@@ -838,17 +878,21 @@ function closeAdmin(){
 function setMsg(text,err){var m=panel&&panel.querySelector('.admin-msg');if(!m)return;m.textContent=text||'';m.classList.toggle('err',!!err);}
 
 var TABS=[['offers','Offers'],['services','Services'],['products','Products'],['photos','Photos'],['details','Salon details'],['colours','Colours']];
+function tabs(){return auth.user&&auth.user.role==='owner'?TABS.concat([['staff','Staff access'+(auth.pending?' ('+auth.pending+')':'')]]):TABS;}
 function renderAdmin(keepMsg){
   var oldBody=panel.querySelector('.admin-body'),scroll=oldBody?oldBody.scrollTop:0;
   var oldMsg=panel.querySelector('.admin-msg'),msgText=keepMsg&&oldMsg?oldMsg.textContent:'',msgErr=keepMsg&&oldMsg?oldMsg.classList.contains('err'):false;
-  var body={offers:aOffers,services:aServices,products:aProducts,photos:aPhotos,details:aDetails,colours:aColours}[atab]();
+  if(atab==='staff'&&!(auth.user&&auth.user.role==='owner'))atab='offers';
+  var body={offers:aOffers,services:aServices,products:aProducts,photos:aPhotos,details:aDetails,colours:aColours,staff:aStaff}[atab]();
   panel.innerHTML='<div class="admin-head">'
     +'<div class="admin-top"><h2>Edit website</h2>'
       +'<button type="button" class="btn btn-sm btn-line" data-a="close">Close</button>'
       +'<button type="button" class="btn btn-sm" data-a="save"'+(saving?' disabled':'')+'>'+(saving?'Saving…':'Save and update website')+'</button></div>'
-    +'<p class="admin-sub">Your changes show on the page behind this panel as you type. Customers see them after you press Save.</p>'
+    +(MODE==='api'
+      ?'<p class="admin-sub">Logged in as '+esc(auth.user?auth.user.name:'')+' ('+(auth.user&&auth.user.role==='owner'?'owner':'admin')+'). Customers see changes within a minute of pressing Save. <button type="button" class="linkbtn" data-a="logout">Log out</button></p>'
+      :'<p class="admin-sub">Your changes show on the page behind this panel as you type. Customers see them after you press Save.</p>')
     +'<p class="admin-msg" role="status"></p>'
-    +'<div class="atabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(atab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>'
+    +'<div class="atabs" role="tablist">'+tabs().map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(atab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>'
     +'</div><div class="admin-body">'+body+'</div>';
   if(msgText)setMsg(msgText,msgErr);
   panel.querySelector('.admin-body').scrollTop=scroll;
@@ -923,7 +967,7 @@ function aPhotos(){
         +'<div class="arow-end"><button type="button" class="abtn-txt" data-a="up" data-p="gallery" data-i="'+i+'"'+(i===0?' disabled':'')+'>Move up</button><button type="button" class="abtn-txt danger" data-a="del" data-p="gallery" data-i="'+i+'">Remove</button></div></div>';
     }).join('')+'</div>':'')
     +(draft.gallery.length<15?'<label class="abtn">Add photos<input class="vh" type="file" accept="image/*" multiple data-file="gallery"></label>':'')
-    +'<p class="ahint">Photos are resized automatically. Website size: '+mb(size)+' MB of '+mb(MAX_BYTES)+' MB.</p>';
+    +'<p class="ahint">Photos are resized automatically. Website size: '+mb(size)+' MB of '+mb(maxBytes())+' MB.</p>';
 }
 function aDetails(){
   function f(label,key,ph,area){
@@ -979,8 +1023,8 @@ function onPanelChange(e){
   var files=Array.prototype.slice.call(el.files);
   if(kind==='gallery')files=files.slice(0,Math.max(0,15-draft.gallery.length));
   setMsg('Preparing '+(files.length>1?files.length+' photos':'photo')+'…');
-  var maxSide=kind==='hero'?1400:1200;
-  Promise.all(files.map(function(f){return compress(f,maxSide,.78).catch(function(){return null;});})).then(function(srcs){
+  var maxSide=MODE==='api'?(kind==='hero'?1100:1000):(kind==='hero'?1400:1200);
+  Promise.all(files.map(function(f){return compress(f,maxSide,MODE==='api'?.72:.78).catch(function(){return null;});})).then(function(srcs){
     if(!draft)return;
     var ok=srcs.filter(Boolean),failed=srcs.length-ok.length;
     if(kind==='hero'){if(ok[0])draft.heroPhoto=ok[0];}
@@ -1014,13 +1058,16 @@ function onPanelClick(e){
   var tab=b.getAttribute('data-tab');
   if(tab){atab=tab;renderAdmin(true);var t=panel.querySelector('[data-tab="'+tab+'"]');if(t)t.focus();return;}
   var a=b.getAttribute('data-a');
-  if(b.getAttribute('data-confirm')&&!b.getAttribute('data-armed')){armButton(b,'Tap again to delete');return;}
+  if(b.getAttribute('data-confirm')&&!b.getAttribute('data-armed')){armButton(b,b.getAttribute('data-confirm-text')||'Tap again to delete');return;}
   var p=b.getAttribute('data-p'),i=Number(b.getAttribute('data-i'));
   switch(a){
     case 'close':
       if(dirty&&!b.getAttribute('data-armed')){armButton(b,'Discard changes?');return;}
       closeAdmin();return;
     case 'save':publishDraft();return;
+    case 'logout':logout();return;
+    case 'approve':case 'decline':case 'remove':staffAction(a,b.getAttribute('data-email'));return;
+    case 'staff-reload':staff.loaded=false;loadStaff();return;
     case 'add':{
       var arr=getPath(draft,p);arr.push(TEMPLATES[b.getAttribute('data-t')]());dirty=true;renderAdmin(true);render();
       var first=panel.querySelector('[data-b^="'+p+'.'+(arr.length-1)+'."]');
@@ -1044,7 +1091,8 @@ function publishDraft(){
   if(saving||!draft)return;
   if(!dirty){setMsg('There are no changes to save.');return;}
   var size=byteSize(draft);
-  if(size>MAX_BYTES){setMsg('The website is too big to save ('+mb(size)+' MB). Remove a few photos on the Photos tab and try again.',true);return;}
+  if(size>maxBytes()){setMsg('The website is too big to save ('+mb(size)+' MB). Remove a few photos on the Photos tab and try again.',true);return;}
+  if(MODE==='api'){saveToApi();return;}
   if(!ART){setMsg('Saving isn’t available in this view. Open the website from your Claude artifacts to edit it.',true);return;}
   saving=true;renderAdmin(true);setMsg('Updating the website…');
   try{sessionStorage.setItem('amarr-flash','1');}catch(e){}
@@ -1063,6 +1111,208 @@ function publishDraft(){
   });
 }
 
+/* ---------- accounts (Vercel): customers, staff admins, owner ---------- */
+var ERR={
+  wrong_login:'That email or password isn’t right.',
+  too_many_attempts:'Too many tries. Wait 15 minutes, then try again.',
+  email_taken:'An account with this email already exists. Log in instead.',
+  bad_email:'Enter a valid email address.',
+  weak_password:'Use a password with at least 8 characters.',
+  name_required:'Enter your name.',
+  owner_not_set:'The owner login isn’t set up yet. Add OWNER_EMAIL and OWNER_PASSWORD in Vercel, then redeploy.',
+  storage_not_connected:'Storage isn’t connected yet. Connect Upstash Redis to this project in Vercel, then redeploy.',
+  not_logged_in:'You’ve been logged out. Log in again to continue.',
+  not_admin:'Your account doesn’t have admin access any more.',
+  owner_only:'Only the owner can do this.',
+  too_large:'The website is too big to save. Remove a few photos on the Photos tab and try again.',
+  invalid_content:'Some of the content couldn’t be saved. Reload the page and try again.'
+};
+function errText(res,fallback){var c=res&&res.body&&res.body.error;return ERR[c]||fallback||'Something went wrong. Check the internet connection and try again.';}
+function post(url,body){
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin'})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,body:j};});});
+}
+function acctButton(){
+  if(!auth.api)return '';
+  if(!auth.user)return '<button type="button" class="acct" data-acct>Log in</button>';
+  var badge=auth.user.role==='owner'&&auth.pending?'<span class="badge">'+auth.pending+'</span>':'';
+  return '<button type="button" class="acct me" data-acct aria-label="Your account">'+esc((auth.user.name||'?').trim().charAt(0).toUpperCase())+badge+'</button>';
+}
+function setUser(u,pending){
+  auth.user=u||null;if(pending!=null)auth.pending=pending;
+  if(isEditor())showFab();
+  else if(fab){fab.remove();fab=null;}
+  if(!panel&&booted)render();
+}
+function closeOverlay(){var o=document.querySelector('.login');if(o)o.remove();}
+function overlay(html){
+  closeOverlay();
+  var box=document.createElement('div');box.className='login';box.setAttribute('role','dialog');
+  box.innerHTML='<div class="login-card">'+html+'</div>';
+  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('[data-x]'))closeOverlay();});
+  document.body.appendChild(box);return box;
+}
+function openAuth(mode,msg){
+  var logo=safeSrc(DATA.logo),signup=mode==='signup';
+  var box=overlay((logo?'<img src="'+esc(logo)+'" alt="">':'')
+    +'<div class="seg" role="tablist"><button type="button" role="tab" data-mode="login" aria-selected="'+!signup+'">Log in</button><button type="button" role="tab" data-mode="signup" aria-selected="'+signup+'">Sign up</button></div>'
+    +'<form novalidate>'
+    +(signup?'<label class="fl" for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required>':'')
+    +'<label class="fl" for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required>'
+    +(signup?'<label class="fl" for="f-phone">Phone (optional)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel">':'')
+    +'<label class="fl" for="f-pw">Password</label><input id="f-pw" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" required'+(signup?' minlength="8" placeholder="At least 8 characters"':'')+'>'
+    +(signup?'<div class="pick" role="radiogroup" aria-label="Account type">'
+      +'<label><input type="radio" name="kind" value="customer" checked><span>I’m a customer<small>A normal account.</small></span></label>'
+      +'<label><input type="radio" name="kind" value="staff"><span>I work at '+esc(DATA.name)+'<small>Ask the owner for admin access to edit the website.</small></span></label></div>':'')
+    +'<button type="submit" class="btn">'+(signup?'Create account':'Log in')+'</button>'
+    +'<p class="login-err" role="alert"></p>'
+    +'</form>'
+    +'<p style="margin:14px 0 0"><button type="button" class="linkbtn" data-x>Close</button></p>');
+  var form=box.querySelector('form'),err=box.querySelector('.login-err'),btn=form.querySelector('button[type=submit]'),F=function(n){return form.elements.namedItem(n);};
+  if(msg)err.textContent=msg;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-mode]'),function(t){t.addEventListener('click',function(){openAuth(t.getAttribute('data-mode'));});});
+  (F('name')||F('email')).focus();
+  form.addEventListener('submit',function(e){
+    e.preventDefault();err.textContent='';
+    var body=signup
+      ?{action:'signup',name:F('name').value,email:F('email').value,phone:F('phone').value,password:F('password').value,wantsAdmin:(form.querySelector('input[name=kind]:checked')||{}).value==='staff'}
+      :{action:'login',email:F('email').value,password:F('password').value};
+    if(signup&&!body.name.trim()){err.textContent=ERR.name_required;return;}
+    if(!/\S+@\S+\.\S+/.test(body.email)){err.textContent=ERR.bad_email;return;}
+    if(signup&&body.password.length<8){err.textContent=ERR.weak_password;return;}
+    if(!body.password){err.textContent='Enter your password.';return;}
+    btn.disabled=true;btn.textContent=signup?'Creating account…':'Logging in…';
+    post(AUTH,body).then(function(res){
+      if(!res.ok){btn.disabled=false;btn.textContent=signup?'Create account':'Log in';err.textContent=errText(res);return;}
+      var u=res.body.user;
+      refreshMe().then(function(){
+        closeOverlay();
+        if(isEditor()&&(isAdminPath()||!signup)){openAdmin();return;}
+        if(u&&u.role==='pending'){openAccount('Your request has been sent to the owner. You’ll get editing access once they accept it.');return;}
+        toast(signup?'Account created. Welcome, '+u.name+'!':'Welcome back, '+u.name+'!');
+      });
+    },function(){btn.disabled=false;btn.textContent=signup?'Create account':'Log in';err.textContent=errText(null);});
+  });
+}
+function roleLabel(u){
+  if(u.role==='owner')return 'Owner';
+  if(u.role==='admin')return 'Admin';
+  if(u.role==='pending')return 'Admin request: waiting for the owner';
+  return 'Customer';
+}
+function openAccount(note){
+  var u=auth.user;if(!u){openAuth('login');return;}
+  var acts='';
+  if(isEditor())acts+='<button type="button" class="btn" data-go="edit">Edit website</button>';
+  if(u.role==='owner')acts+='<button type="button" class="btn btn-line" data-go="staff">Staff requests'+(auth.pending?' ('+auth.pending+')':'')+'</button>';
+  if(u.role==='customer')acts+='<button type="button" class="btn btn-line" data-go="request">I work here: request admin access</button>';
+  acts+='<button type="button" class="btn btn-line" data-go="logout">Log out</button>';
+  var info=u.role==='customer'&&u.adminRequest==='declined'?'The owner declined your last admin request.'
+    :u.role==='customer'&&u.adminRequest==='removed'?'Your admin access was removed by the owner.':'';
+  var box=overlay('<div class="acct-av" aria-hidden="true">'+esc((u.name||'?').charAt(0).toUpperCase())+'</div>'
+    +'<h2>'+esc(u.name)+'</h2><p style="margin-bottom:4px">'+esc(u.email)+'</p>'
+    +'<span class="acct-role">'+esc(roleLabel(u))+'</span>'
+    +(note?'<p class="login-ok" style="margin:0 0 14px">'+esc(note)+'</p>':'')
+    +(info?'<p style="margin:0 0 14px">'+esc(info)+'</p>':'')
+    +'<div class="stack">'+acts+'</div>'
+    +'<p class="login-err" role="alert"></p>'
+    +'<p style="margin:14px 0 0"><button type="button" class="linkbtn" data-x>Close</button></p>');
+  box.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]');if(!g)return;
+    var go=g.getAttribute('data-go');
+    if(go==='edit'){closeOverlay();openAdmin();}
+    else if(go==='staff'){closeOverlay();atab='staff';staff.loaded=false;openAdmin();}
+    else if(go==='logout'){logout();}
+    else if(go==='request'){
+      g.disabled=true;
+      post(AUTH,{action:'request-admin'}).then(function(res){
+        if(!res.ok){g.disabled=false;box.querySelector('.login-err').textContent=errText(res);return;}
+        auth.user=res.body.user;openAccount('Request sent. You’ll get editing access once the owner accepts it.');
+      },function(){g.disabled=false;box.querySelector('.login-err').textContent=errText(null);});
+    }
+  });
+}
+function logout(){
+  post(AUTH,{action:'logout'}).then(function(){location.href='/';},function(){location.href='/';});
+}
+function refreshMe(){
+  return fetch(AUTH,{cache:'no-store',credentials:'same-origin'}).then(function(r){
+    if(!r.ok||!/json/.test(r.headers.get('content-type')||''))return null;
+    return r.json();
+  }).then(function(j){
+    if(!j||!('user' in j))return false;
+    auth.api=true;MODE='api';setUser(j.user,j.pendingCount||0);return true;
+  }).catch(function(){return false;});
+}
+function saveToApi(){
+  saving=true;renderAdmin(true);setMsg('Saving…');
+  var snapshot=JSON.parse(JSON.stringify(draft));
+  post(API,{data:snapshot}).then(function(res){
+    saving=false;
+    if(res.ok){
+      DATA=snapshot;dirty=false;
+      if(panel){renderAdmin();setMsg('Saved. Customers will see the changes within a minute.');}
+      toast('Website updated.');return;
+    }
+    if(panel){renderAdmin();setMsg(errText(res,'The website couldn’t be updated. Check the internet connection and press Save again.'),true);}
+    if(res.status===401||res.status===403)refreshMe();
+  },function(){
+    saving=false;
+    if(panel){renderAdmin();setMsg('The website couldn’t be updated. Check the internet connection and press Save again.',true);}
+  });
+}
+function fmtDay(iso){
+  var d=new Date(iso||'');if(isNaN(d))return '';
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+function loadStaff(){
+  if(staff.loading)return;
+  staff.loading=true;staff.error='';if(panel&&atab==='staff')renderAdmin(true);
+  post(AUTH,{action:'staff-list'}).then(function(res){
+    staff.loading=false;
+    if(res.ok){staff.loaded=true;staff.requests=res.body.requests||[];staff.admins=res.body.admins||[];auth.pending=staff.requests.length;render();}
+    else staff.error=errText(res);
+    if(panel&&atab==='staff')renderAdmin(true);
+  },function(){staff.loading=false;staff.error=errText(null);if(panel&&atab==='staff')renderAdmin(true);});
+}
+function staffAction(action,email){
+  setMsg(action==='approve'?'Accepting…':action==='decline'?'Declining…':'Removing…');
+  post(AUTH,{action:action,email:email}).then(function(res){
+    if(!res.ok){setMsg(errText(res),true);return;}
+    staff.loaded=true;staff.requests=res.body.requests||[];staff.admins=res.body.admins||[];auth.pending=staff.requests.length;
+    renderAdmin();render();
+    setMsg(action==='approve'?'Accepted. They can now edit the website.':action==='decline'?'Request declined.':'Admin access removed.');
+  },function(){setMsg(errText(null),true);});
+}
+function aStaff(){
+  if(!staff.loaded&&!staff.loading&&!staff.error)setTimeout(loadStaff,0);
+  if(staff.error)return '<p class="ahint" style="margin-top:0">'+esc(staff.error)+'</p><button type="button" class="abtn" data-a="staff-reload">Try again</button>';
+  if(!staff.loaded)return '<p class="ahint" style="margin-top:0">Loading…</p>';
+  function person(u,extra){
+    return '<div><strong>'+esc(u.name)+'</strong><span>'+esc(u.email)+(u.phone?' · '+esc(u.phone):'')+'</span>'+(extra?'<span>'+esc(extra)+'</span>':'')+'</div>';
+  }
+  return '<h3>Admin requests</h3>'
+    +(staff.requests.length?staff.requests.map(function(u){
+      return '<div class="acard srow">'+person(u,u.requestedAt?'Asked on '+fmtDay(u.requestedAt):'')
+        +'<div class="sbtns"><button type="button" class="abtn-txt danger" data-a="decline" data-email="'+esc(u.email)+'" data-confirm="1" data-confirm-text="Tap again to decline">Decline</button>'
+        +'<button type="button" class="btn btn-sm" data-a="approve" data-email="'+esc(u.email)+'">Accept</button></div></div>';
+    }).join(''):'<p class="ahint" style="margin-top:0">No new requests. When staff sign up and ask for admin access, they appear here.</p>')
+    +'<h3>Admins</h3>'
+    +(staff.admins.length?staff.admins.map(function(u){
+      return '<div class="acard srow">'+person(u)
+        +'<div class="sbtns"><button type="button" class="abtn-txt danger" data-a="remove" data-email="'+esc(u.email)+'" data-confirm="1" data-confirm-text="Tap again to remove">Remove admin</button></div></div>';
+    }).join(''):'<p class="ahint" style="margin-top:0">No admins yet. Only you can edit the website.</p>')
+    +'<p class="ahint">Admins can change offers, prices, photos and salon details. Only you, the owner, can accept requests or remove admins. A removed admin keeps a normal customer account.</p>'
+    +'<button type="button" class="abtn" data-a="staff-reload">Refresh list</button>';
+}
+function startApiMode(){
+  if(isEditor()){
+    if(isAdminPath()||atab==='staff')openAdmin();
+  }else if(isAdminPath()){
+    openAuth('login',auth.user?'This account doesn’t have admin access yet.':'Log in with an admin or owner account to edit the website.');
+  }
+}
+
 function waitForClaude(){
   return new Promise(function(res){
     var n=0;(function tick(){
@@ -1073,6 +1323,7 @@ function waitForClaude(){
   });
 }
 function initEditing(){
+  if(auth.api){startApiMode();return;}
   waitForClaude().then(function(c){
     if(!c)return null;
     return Promise.all([c.use('artifact'),c.use('user')]);
@@ -1086,9 +1337,25 @@ function initEditing(){
   }).catch(function(){});
 }
 
-render();
-try{if(sessionStorage.getItem('amarr-flash')){sessionStorage.removeItem('amarr-flash');toast('Website updated. Customers now see the new version.');}}catch(e){}
-initEditing();
+var booted=false;
+function boot(){
+  if(booted)return;booted=true;
+  render();
+  try{if(sessionStorage.getItem('amarr-flash')){sessionStorage.removeItem('amarr-flash');toast('Website updated. Customers now see the new version.');}}catch(e){}
+  initEditing();
+}
+function useLive(d){
+  if(!d||typeof d!=='object'||Array.isArray(d))return;
+  DATA=d;normalize(DATA);
+  if(!panel){view=DATA;if(booted)render();}
+}
+if(/^https?:$/.test(location.protocol)&&window.fetch){
+  var bootTimer=setTimeout(boot,2000);
+  var contentReq=fetch(API+(isAdminPath()?'?fresh=1':''),{cache:isAdminPath()?'no-store':'no-cache'})
+    .then(function(r){return r.ok&&/json/.test(r.headers.get('content-type')||'')?r.json():null;})
+    .then(function(j){useLive(j&&j.data);},function(){});
+  Promise.all([contentReq,refreshMe()]).then(function(){clearTimeout(bootTimer);boot();},function(){clearTimeout(bootTimer);boot();});
+}else boot();
 })();
 </script>
 </body>
