@@ -104,10 +104,15 @@ function sameText(a, b) {
 // ---------- owner ----------
 // Ignores spaces or quotes accidentally pasted around the values in Vercel.
 function envValue(name) { return String(process.env[name] || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim(); }
-function ownerEmail() { return envValue('OWNER_EMAIL').toLowerCase(); }
-function ownerPassword() { return envValue('OWNER_PASSWORD'); }
+// Accepts the setting under several common names, in any capitalisation (OWNER_PASSWORD, owner_pass, OwnerPwd...).
+function envAny(pattern) {
+  const key = Object.keys(process.env).find((k) => pattern.test(k) && envValue(k));
+  return key ? envValue(key) : '';
+}
+function ownerEmail() { return envAny(/^owner_?(email|mail|id|login|user(name)?)$/i).toLowerCase(); }
+function ownerPassword() { return envAny(/^owner_?(password|pass|pwd)$/i); }
 function ownerUser() {
-  return { name: envValue('OWNER_NAME') || 'Owner', email: ownerEmail(), role: 'owner' };
+  return { name: envAny(/^owner_?name$/i) || 'Owner', email: ownerEmail(), role: 'owner' };
 }
 
 // ---------- users ----------
