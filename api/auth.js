@@ -2,10 +2,10 @@
 //
 // GET  /api/auth                        -> who is logged in: { user } (null when logged out)
 // POST /api/auth  { action: ... }
-//   signup         { name, email, phone, password, wantsAdmin }  customer account, or staff asking for admin access
+//   signup         { name, email, phone, password }              staff asking the owner for admin access
 //   login          { email, password }                            owner logs in here too (OWNER_EMAIL / OWNER_PASSWORD)
 //   logout
-//   request-admin                                                 a logged-in customer asks for admin access
+//   request-admin                                                 ask again after a decline or removal
 //   staff-list                                                    owner only: pending requests + current admins
 //   approve | decline | remove   { email }                        owner only
 
@@ -47,7 +47,7 @@ async function signup(req, res, body) {
   if (password.length < 8 || password.length > 200) throw new lib.ApiError(400, 'weak_password');
   if (email === lib.ownerEmail()) throw new lib.ApiError(409, 'email_taken');
 
-  const wantsAdmin = !!body.wantsAdmin;
+  const wantsAdmin = true; // customers don't have accounts: every sign-up is a staff request for the owner
   const now = new Date().toISOString();
   const user = Object.assign({
     name, email, phone,

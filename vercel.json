@@ -1,10 +1,11 @@
 {
   "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" }
   ],
   "headers": [
     {
-      "source": "/admin",
+      "source": "/(login|admin)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

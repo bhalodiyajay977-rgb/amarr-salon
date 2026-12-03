@@ -212,7 +212,7 @@ p{margin:0}
 .login-card input:not([type=checkbox]):not([type=radio]){width:100%;padding:.8rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;margin-bottom:10px}
 .login-card label.fl{display:block;text-align:left;font-size:.85rem;font-weight:600;color:var(--muted);margin:2px 0 4px}
 .login-card .seg{display:flex;width:100%;margin:0 0 18px}
-.login-card .seg button{flex:1}
+.login-card .seg button{flex:1;white-space:nowrap;padding:.6rem .5rem}
 .pick{display:grid;gap:8px;margin:6px 0 16px;text-align:left}
 .pick label{display:flex;gap:10px;align-items:flex-start;padding:.7rem .8rem;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.95rem}
 .pick label:has(input:checked){border-color:var(--accent)}
@@ -427,12 +427,14 @@ a,button{-webkit-tap-highlight-color:transparent}
   .hours h3{font-size:1.5rem}
   .foot .wrap{flex-direction:column;align-items:center;text-align:center}
 
-  .dock{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:6px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:30;padding:6px;background:#141414;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transform:translateY(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .dock{display:grid;grid-template-columns:1.3fr;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:5px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:30;padding:6px;background:#141414;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transform:translateY(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
   .dock.show{transform:none}
   .dk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:.4rem .3rem;border-radius:16px;color:#F3EFE6;font-size:.78rem;font-weight:600;text-decoration:none;transition:transform .15s,background .2s}
   .dk svg{width:21px;height:21px;flex:none}
   .dk:active{transform:scale(.95);background:rgba(255,255,255,.08)}
-  .dk.call{flex-direction:row;gap:8px;font-size:1rem;background:var(--accent);color:#17140f}
+  .dk.call{flex-direction:row;gap:7px;font-size:.98rem;background:var(--accent);color:#17140f}
+  .dk span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:380px){.dk.call{flex-direction:column;gap:3px;font-size:.82rem}.dk{font-size:.74rem}}
   .dk.call:active{background:var(--accent)}
   .dk.call::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--accent);pointer-events:none;animation:ring 2.6s ease-out infinite;animation-delay:var(--t,0s)}
   .edit-fab{bottom:calc(94px + env(safe-area-inset-bottom, 0px))}
@@ -509,7 +511,7 @@ var auth={api:false,user:null,pending:0};
 var staff={loaded:false,loading:false,requests:[],admins:[],error:''};
 function isEditor(){return !!auth.user&&(auth.user.role==='admin'||auth.user.role==='owner');}
 function maxBytes(){return MODE==='api'?4000000:MAX_BYTES;}
-function isAdminPath(){return location.pathname.replace(/\/+$/,'')==='/admin'||location.hash==='#admin';}
+function isAdminPath(){var p=location.pathname.replace(/\/+$/,'').toLowerCase();return p==='/login'||p==='/admin'||location.hash==='#login'||location.hash==='#admin';}
 
 function normalize(d){
   d.name=d.name||'Amarr Salon'; d.area=d.area||'';
@@ -563,6 +565,7 @@ function applyTheme(th){
 var REDUCED=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var seen={},io=null;
 var catSel={women:0,men:0},lastCat='',activeSec='home',dockShow=false,dockIO=null,secIO=null;
+var ICON_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 var ICON_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 function wm(n){var m=/^(.*?)(\s+salon)$/i.exec(String(n||''));return m?esc(m[1])+'<b>'+esc(m[2])+'</b>':esc(n);}
 function centerChip(el,smooth){
@@ -795,6 +798,7 @@ function render(){
     +'<a class="dk call" href="'+esc(tel)+'">'+ICON_PHONE+'<span>Call now</span></a>'
     +(wa?'<a class="dk" href="'+esc(wa)+'" target="_blank" rel="noopener">'+ICON_WA+'<span>WhatsApp</span></a>':'')
     +(maps?'<a class="dk" href="'+esc(maps)+'" target="_blank" rel="noopener">'+ICON_PIN+'<span>Directions</span></a>':'')
+    +(ig?'<a class="dk" href="https://www.instagram.com/'+esc(ig)+'/" target="_blank" rel="noopener">'+ICON_CAM+'<span>Instagram</span></a>':'')
     +'</nav>';
 
   root.innerHTML=html;
@@ -804,7 +808,7 @@ function render(){
 }
 
 root.addEventListener('click',function(e){
-  if(e.target.closest('[data-acct]')){if(auth.user)openAccount();else openAuth('login');return;}
+  if(e.target.closest('[data-acct]')){openAccount();return;}
   var cb=e.target.closest('[data-cat]');
   if(cb){
     catSel[gender]=Number(cb.getAttribute('data-cat'))||0;render();
@@ -1133,8 +1137,8 @@ function post(url,body){
     .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,status:r.status,body:j};});});
 }
 function acctButton(){
-  if(!auth.api)return '';
-  if(!auth.user)return '<button type="button" class="acct" data-acct>Log in</button>';
+  // Visitors never see a login button. Staff go to /login. Logged-in staff get a small account button.
+  if(!auth.api||!auth.user)return '';
   var badge=auth.user.role==='owner'&&auth.pending?'<span class="badge">'+auth.pending+'</span>':'';
   return '<button type="button" class="acct me" data-acct aria-label="Your account">'+esc((auth.user.name||'?').trim().charAt(0).toUpperCase())+badge+'</button>';
 }
@@ -1149,66 +1153,68 @@ function overlay(html){
   closeOverlay();
   var box=document.createElement('div');box.className='login';box.setAttribute('role','dialog');
   box.innerHTML='<div class="login-card">'+html+'</div>';
-  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('[data-x]'))closeOverlay();});
+  box.addEventListener('click',function(e){
+    if(e.target.closest('[data-home]')){location.href='/';return;}
+    if(e.target===box&&isAdminPath())return;
+    if(e.target===box||e.target.closest('[data-x]'))closeOverlay();
+  });
   document.body.appendChild(box);return box;
 }
 function openAuth(mode,msg){
   var logo=safeSrc(DATA.logo),signup=mode==='signup';
   var box=overlay((logo?'<img src="'+esc(logo)+'" alt="">':'')
-    +'<div class="seg" role="tablist"><button type="button" role="tab" data-mode="login" aria-selected="'+!signup+'">Log in</button><button type="button" role="tab" data-mode="signup" aria-selected="'+signup+'">Sign up</button></div>'
+    +'<h2>Staff login</h2><p>'+(signup?'New to the team? Ask the owner for access to edit the website.':'For the owner and staff of '+esc(DATA.name)+'.')+'</p>'
+    +'<div class="seg" role="tablist"><button type="button" role="tab" data-mode="login" aria-selected="'+!signup+'">Log in</button><button type="button" role="tab" data-mode="signup" aria-selected="'+signup+'">Request access</button></div>'
     +'<form novalidate>'
     +(signup?'<label class="fl" for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required>':'')
     +'<label class="fl" for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required>'
     +(signup?'<label class="fl" for="f-phone">Phone (optional)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel">':'')
-    +'<label class="fl" for="f-pw">Password</label><input id="f-pw" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" required'+(signup?' minlength="8" placeholder="At least 8 characters"':'')+'>'
-    +(signup?'<div class="pick" role="radiogroup" aria-label="Account type">'
-      +'<label><input type="radio" name="kind" value="customer" checked><span>I’m a customer<small>A normal account.</small></span></label>'
-      +'<label><input type="radio" name="kind" value="staff"><span>I work at '+esc(DATA.name)+'<small>Ask the owner for admin access to edit the website.</small></span></label></div>':'')
-    +'<button type="submit" class="btn">'+(signup?'Create account':'Log in')+'</button>'
+    +'<label class="fl" for="f-pw">'+(signup?'Choose a password':'Password')+'</label><input id="f-pw" name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" required'+(signup?' minlength="8" placeholder="At least 8 characters"':'')+'>'
+    +'<button type="submit" class="btn">'+(signup?'Send request to owner':'Log in')+'</button>'
     +'<p class="login-err" role="alert"></p>'
     +'</form>'
-    +'<p style="margin:14px 0 0"><button type="button" class="linkbtn" data-x>Close</button></p>');
+    +'<p style="margin:14px 0 0"><button type="button" class="linkbtn" data-home>Back to website</button></p>');
   var form=box.querySelector('form'),err=box.querySelector('.login-err'),btn=form.querySelector('button[type=submit]'),F=function(n){return form.elements.namedItem(n);};
+  var idle=signup?'Send request to owner':'Log in';
   if(msg)err.textContent=msg;
   Array.prototype.forEach.call(box.querySelectorAll('[data-mode]'),function(t){t.addEventListener('click',function(){openAuth(t.getAttribute('data-mode'));});});
   (F('name')||F('email')).focus();
   form.addEventListener('submit',function(e){
     e.preventDefault();err.textContent='';
     var body=signup
-      ?{action:'signup',name:F('name').value,email:F('email').value,phone:F('phone').value,password:F('password').value,wantsAdmin:(form.querySelector('input[name=kind]:checked')||{}).value==='staff'}
+      ?{action:'signup',name:F('name').value,email:F('email').value,phone:F('phone').value,password:F('password').value,wantsAdmin:true}
       :{action:'login',email:F('email').value,password:F('password').value};
     if(signup&&!body.name.trim()){err.textContent=ERR.name_required;return;}
     if(!/\S+@\S+\.\S+/.test(body.email)){err.textContent=ERR.bad_email;return;}
     if(signup&&body.password.length<8){err.textContent=ERR.weak_password;return;}
     if(!body.password){err.textContent='Enter your password.';return;}
-    btn.disabled=true;btn.textContent=signup?'Creating account…':'Logging in…';
+    btn.disabled=true;btn.textContent=signup?'Sending request…':'Logging in…';
     post(AUTH,body).then(function(res){
-      if(!res.ok){btn.disabled=false;btn.textContent=signup?'Create account':'Log in';err.textContent=errText(res);return;}
-      var u=res.body.user;
+      if(!res.ok){btn.disabled=false;btn.textContent=idle;err.textContent=errText(res);return;}
       refreshMe().then(function(){
         closeOverlay();
-        if(isEditor()&&(isAdminPath()||!signup)){openAdmin();return;}
-        if(u&&u.role==='pending'){openAccount('Your request has been sent to the owner. You’ll get editing access once they accept it.');return;}
-        toast(signup?'Account created. Welcome, '+u.name+'!':'Welcome back, '+u.name+'!');
+        if(isEditor()){openAdmin();return;}
+        openAccount(signup?'Your request has been sent to the owner. You can edit the website once they accept it.':'');
       });
-    },function(){btn.disabled=false;btn.textContent=signup?'Create account':'Log in';err.textContent=errText(null);});
+    },function(){btn.disabled=false;btn.textContent=idle;err.textContent=errText(null);});
   });
 }
 function roleLabel(u){
   if(u.role==='owner')return 'Owner';
   if(u.role==='admin')return 'Admin';
-  if(u.role==='pending')return 'Admin request: waiting for the owner';
-  return 'Customer';
+  if(u.role==='pending')return 'Waiting for the owner to accept';
+  return 'No editing access';
 }
 function openAccount(note){
   var u=auth.user;if(!u){openAuth('login');return;}
   var acts='';
   if(isEditor())acts+='<button type="button" class="btn" data-go="edit">Edit website</button>';
   if(u.role==='owner')acts+='<button type="button" class="btn btn-line" data-go="staff">Staff requests'+(auth.pending?' ('+auth.pending+')':'')+'</button>';
-  if(u.role==='customer')acts+='<button type="button" class="btn btn-line" data-go="request">I work here: request admin access</button>';
+  if(u.role==='customer')acts+='<button type="button" class="btn btn-line" data-go="request">Ask the owner again</button>';
   acts+='<button type="button" class="btn btn-line" data-go="logout">Log out</button>';
   var info=u.role==='customer'&&u.adminRequest==='declined'?'The owner declined your last admin request.'
-    :u.role==='customer'&&u.adminRequest==='removed'?'Your admin access was removed by the owner.':'';
+    :u.role==='customer'&&u.adminRequest==='removed'?'Your admin access was removed by the owner.'
+    :u.role==='pending'?'You’ll be able to edit the website once the owner accepts your request. Check back here later.':'';
   var box=overlay('<div class="acct-av" aria-hidden="true">'+esc((u.name||'?').charAt(0).toUpperCase())+'</div>'
     +'<h2>'+esc(u.name)+'</h2><p style="margin-bottom:4px">'+esc(u.email)+'</p>'
     +'<span class="acct-role">'+esc(roleLabel(u))+'</span>'
@@ -1216,7 +1222,7 @@ function openAccount(note){
     +(info?'<p style="margin:0 0 14px">'+esc(info)+'</p>':'')
     +'<div class="stack">'+acts+'</div>'
     +'<p class="login-err" role="alert"></p>'
-    +'<p style="margin:14px 0 0"><button type="button" class="linkbtn" data-x>Close</button></p>');
+    +'<p style="margin:14px 0 0">'+(isAdminPath()?'<button type="button" class="linkbtn" data-home>Back to website</button>':'<button type="button" class="linkbtn" data-x>Close</button>')+'</p>');
   box.addEventListener('click',function(e){
     var g=e.target.closest('[data-go]');if(!g)return;
     var go=g.getAttribute('data-go');
@@ -1296,21 +1302,20 @@ function aStaff(){
       return '<div class="acard srow">'+person(u,u.requestedAt?'Asked on '+fmtDay(u.requestedAt):'')
         +'<div class="sbtns"><button type="button" class="abtn-txt danger" data-a="decline" data-email="'+esc(u.email)+'" data-confirm="1" data-confirm-text="Tap again to decline">Decline</button>'
         +'<button type="button" class="btn btn-sm" data-a="approve" data-email="'+esc(u.email)+'">Accept</button></div></div>';
-    }).join(''):'<p class="ahint" style="margin-top:0">No new requests. When staff sign up and ask for admin access, they appear here.</p>')
+    }).join(''):'<p class="ahint" style="margin-top:0">No new requests. When staff ask for access at '+esc(location.host)+'/login, they appear here.</p>')
     +'<h3>Admins</h3>'
     +(staff.admins.length?staff.admins.map(function(u){
       return '<div class="acard srow">'+person(u)
         +'<div class="sbtns"><button type="button" class="abtn-txt danger" data-a="remove" data-email="'+esc(u.email)+'" data-confirm="1" data-confirm-text="Tap again to remove">Remove admin</button></div></div>';
     }).join(''):'<p class="ahint" style="margin-top:0">No admins yet. Only you can edit the website.</p>')
-    +'<p class="ahint">Admins can change offers, prices, photos and salon details. Only you, the owner, can accept requests or remove admins. A removed admin keeps a normal customer account.</p>'
+    +'<p class="ahint">Admins can change offers, prices, photos and salon details. Only you, the owner, can accept requests or remove admins. A removed admin can no longer edit anything.</p>'
     +'<button type="button" class="abtn" data-a="staff-reload">Refresh list</button>';
 }
 function startApiMode(){
-  if(isEditor()){
-    if(isAdminPath()||atab==='staff')openAdmin();
-  }else if(isAdminPath()){
-    openAuth('login',auth.user?'This account doesn’t have admin access yet.':'Log in with an admin or owner account to edit the website.');
-  }
+  if(!isAdminPath())return;
+  if(isEditor())openAdmin();
+  else if(auth.user)openAccount();
+  else openAuth('login');
 }
 
 function waitForClaude(){
